@@ -2899,6 +2899,38 @@ a.item-detail-lineage__item:focus-visible {
   margin-bottom: calc(76px + env(safe-area-inset-bottom));
 }
 
+.outfit-creator__review-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(84px, 1fr);
+  gap: 8px;
+}
+
+.outfit-creator__review-controls .segmented span,
+.outfit-creator__archive-toggle {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.outfit-creator__archive-toggle {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  padding: 0 8px;
+  cursor: pointer;
+}
+
+.outfit-creator__archive-toggle[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.outfit-creator__archive-toggle:focus-visible {
+  outline: 3px solid rgba(37, 37, 37, 0.18);
+  outline-offset: 2px;
+}
+
 .outfit-creator__fixed-save {
   position: fixed;
   z-index: 100;

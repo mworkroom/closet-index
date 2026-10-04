@@ -119,6 +119,7 @@ export function OutfitCreatorPage() {
     findMatchingOutfits,
     createOutfit,
     updateOutfit,
+    setOutfitArchived,
   } = useClosetData()
   const { activeSeasons } = useSeasonScope()
   const [outfitId] = useState(() => editOutfitId ?? crypto.randomUUID())
@@ -128,6 +129,7 @@ export function OutfitCreatorPage() {
   )
   const [displayName, setDisplayName] = useState('')
   const [rating, setRating] = useState<Exclude<OutfitRating, null>>('ok')
+  const [archived, setArchived] = useState(false)
   const [query, setQuery] = useState('')
   const [categoryGroup, setCategoryGroup] =
     useState<ItemCategoryFilterGroupId | ''>('top')
@@ -179,6 +181,7 @@ export function OutfitCreatorPage() {
     setDraftPlacements(placements)
     setDisplayName(sourceOutfit.displayName ?? '')
     setRating(isEditing ? sourceOutfit.rating ?? 'ok' : 'ok')
+    setArchived(isEditing && Boolean(sourceOutfit.archivedAt))
     setSourceApplied(true)
   }, [data, isEditing, sourceApplied, sourceOutfit, sourceOutfitId])
 
@@ -345,6 +348,16 @@ export function OutfitCreatorPage() {
               allowDuplicate,
               items,
             })
+      if (isEditing && archived !== Boolean(saved.archivedAt)) {
+        try {
+          await setOutfitArchived(saved.id, archived)
+        } catch {
+          setSaveError(
+            '착장 수정은 저장됐지만 보관 상태를 저장하지 못했습니다. 변경 저장을 다시 눌러 주세요.',
+          )
+          return
+        }
+      }
       navigate(`/outfits/${saved.id}`, {
         replace: true,
       })
@@ -446,25 +459,35 @@ export function OutfitCreatorPage() {
               </span>
             </div>
             {isEditing && (
-              <fieldset className="field">
-                <legend>평가</legend>
-                <div className="segmented segmented--four">
-                  {([
-                    ['favorite', 'Favorite'],
-                    ['ok', 'OK'],
-                    ['error', 'Error'],
-                  ] as const).map(([value, label]) => (
-                    <label key={value}>
-                      <input
-                        type="radio"
-                        name="outfit-rating"
-                        value={value}
-                        checked={rating === value}
-                        onChange={() => setRating(value)}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
+              <fieldset className="field" disabled={saving}>
+                <legend>평가 · 보관</legend>
+                <div className="outfit-creator__review-controls">
+                  <div className="segmented">
+                    {([
+                      ['favorite', 'Favorite'],
+                      ['ok', 'OK'],
+                      ['error', 'Error'],
+                    ] as const).map(([value, label]) => (
+                      <label key={value}>
+                        <input
+                          type="radio"
+                          name="outfit-rating"
+                          value={value}
+                          checked={rating === value}
+                          onChange={() => setRating(value)}
+                        />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="outfit-creator__archive-toggle"
+                    aria-pressed={archived}
+                    onClick={() => setArchived((current) => !current)}
+                  >
+                    Archived
+                  </button>
                 </div>
               </fieldset>
             )}
@@ -518,7 +541,7 @@ export function OutfitCreatorPage() {
             )}
             <p className="outfit-creator__save-note">
               {isEditing
-                ? '이름, 구성 Item, 평가를 수정합니다. 보관 상태와 Wear Log는 유지됩니다.'
+                ? '이름, 구성 Item, 평가, 보관 상태를 수정합니다. Wear Log는 유지됩니다.'
                 : '저장할 때 새 Outfit과 모든 Item 관계를 한 번에 생성합니다. Wear Log는 자동으로 만들지 않습니다.'}
             </p>
           </section>

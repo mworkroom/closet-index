@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { DataProvider } from '../context/DataContext'
 import { SeasonScopeProvider } from '../context/SeasonScopeContext'
 import { DemoRepository } from '../data/demo-repository'
+import { recommendOutfits } from '../lib/recommendation'
 import { OutfitCreatorPage } from './OutfitCreatorPage'
 
 function renderCreator(
@@ -257,6 +258,7 @@ describe('Outfit creator', () => {
     const repository = new DemoRepository()
     const updateOutfit = vi.spyOn(repository, 'updateOutfit')
     const createOutfit = vi.spyOn(repository, 'createOutfit')
+    const setArchived = vi.spyOn(repository, 'setOutfitArchived')
 
     renderCreator(repository, '/outfits/outfit-favorite/edit')
 
@@ -279,6 +281,7 @@ describe('Outfit creator', () => {
 
     expect(await screen.findByText('저장 완료')).toBeInTheDocument()
     expect(createOutfit).not.toHaveBeenCalled()
+    expect(setArchived).not.toHaveBeenCalled()
     expect(updateOutfit).toHaveBeenCalledWith(
       'outfit-favorite',
       expect.objectContaining({
@@ -294,6 +297,73 @@ describe('Outfit creator', () => {
     )
     expect(savedOutfit?.itemIds).not.toContain('item-pants')
     expect(savedOutfit?.rating).toBe('error')
+  })
+
+  it.each([false, true])(
+    '평가와 착용 기록을 유지하면서 보관 상태를 %s에서 반대로 저장한다',
+    async (initiallyArchived) => {
+      const user = userEvent.setup()
+      const repository = new DemoRepository()
+      await repository.setOutfitArchived('outfit-favorite', initiallyArchived)
+      const before = await repository.load()
+      const setArchived = vi.spyOn(repository, 'setOutfitArchived')
+
+      renderCreator(repository, '/outfits/outfit-favorite/edit')
+
+      const toggle = await screen.findByRole('button', { name: 'Archived' })
+      await waitFor(() => {
+        expect(toggle).toHaveAttribute('aria-pressed', String(initiallyArchived))
+        expect(screen.getByRole('radio', { name: 'Favorite' })).toBeChecked()
+      })
+      await user.click(toggle)
+      expect(toggle).toHaveAttribute('aria-pressed', String(!initiallyArchived))
+      expect(screen.getByRole('radio', { name: 'Favorite' })).toBeChecked()
+      expect(setArchived).not.toHaveBeenCalled()
+      await user.click(screen.getByRole('button', { name: '변경 저장' }))
+
+      expect(await screen.findByText('저장 완료')).toBeInTheDocument()
+      expect(setArchived).toHaveBeenCalledExactlyOnceWith(
+        'outfit-favorite', !initiallyArchived,
+      )
+      const after = await repository.load()
+      const saved = after.outfits.find((outfit) => outfit.id === 'outfit-favorite')
+      expect(Boolean(saved?.archivedAt)).toBe(!initiallyArchived)
+      expect(saved?.rating).toBe('favorite')
+      expect(after.wearLogs).toEqual(before.wearLogs)
+      const ids = recommendOutfits(after, {
+        tempOut: 20,
+        tempBack: null,
+        rainCondition: 'no',
+        longWalkCondition: 'no',
+        placeId: null,
+        transportModeId: null,
+      }).map((result) => result.outfit.id)
+      expect(ids.includes('outfit-favorite')).toBe(initiallyArchived)
+    },
+  )
+
+  it('보관 저장이 실패하면 완료 화면으로 이동하지 않고 재시도할 수 있다', async () => {
+    const user = userEvent.setup()
+    const repository = new DemoRepository()
+    const setArchived = vi.spyOn(repository, 'setOutfitArchived')
+      .mockRejectedValueOnce(new Error('network unavailable'))
+    renderCreator(repository, '/outfits/outfit-favorite/edit')
+
+    await user.click(await screen.findByRole('button', { name: 'Archived' }))
+    await user.click(screen.getByRole('button', { name: '변경 저장' }))
+
+    expect(await screen.findByText(
+      '착장 수정은 저장됐지만 보관 상태를 저장하지 못했습니다. 변경 저장을 다시 눌러 주세요.',
+    )).toHaveAttribute('role', 'alert')
+    expect(screen.queryByText('저장 완료')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Archived' }))
+      .toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: '변경 저장' }))
+    expect(await screen.findByText('저장 완료')).toBeInTheDocument()
+    expect(setArchived).toHaveBeenCalledTimes(2)
+    expect((await repository.load()).outfits.find(
+      (outfit) => outfit.id === 'outfit-favorite',
+    )?.archivedAt).toBeTruthy()
   })
 
   it('배치 조정과 저장 검토를 Item 추가 목록보다 먼저 표시한다', async () => {
