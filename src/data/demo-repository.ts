@@ -94,6 +94,7 @@ function readData() {
       normalized.weatherOverridden ??= false
       normalized.observedHvacMode ??= 'off'
       normalized.observedHvacIntensity ??= null
+      normalized.coffee ??= 'none'
       return normalized
     })
     return data
@@ -691,6 +692,7 @@ export class DemoRepository implements ClosetRepository {
 
     const log: WearLog = {
       ...input,
+      coffee: input.coffee ?? 'none',
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
     }

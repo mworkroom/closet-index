@@ -1,4 +1,10 @@
 export type ConditionChoice = 'no' | 'yes'
+export type CoffeeChoice = 'none' | 'iced' | 'hot'
+export const coffeeLabels: Record<CoffeeChoice, string> = {
+  none: '해당 없음',
+  iced: '아아',
+  hot: '뜨아',
+}
 export type OutfitRating = 'favorite' | 'ok' | 'error' | null
 export type ThermalFeeling = 'cold' | 'ok' | 'hot' | null
 export type TemperatureSource = 'notion' | 'manual' | 'weather'
@@ -290,6 +296,8 @@ export interface WeatherForecastResponse {
 }
 
 export interface WearLog {
+  // Older local snapshots omit coffee; readers treat it as none.
+  coffee?: CoffeeChoice
   id: string
   outfitId: string
   wornOn: string
@@ -314,6 +322,7 @@ export interface WearLog {
 }
 
 export interface WearLogInput {
+  coffee?: CoffeeChoice
   outfitId: string
   wornOn: string
   tempOut: number | null

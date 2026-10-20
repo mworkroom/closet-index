@@ -303,6 +303,10 @@ button:disabled {
   gap: 18px;
 }
 
+.wear-form .field > span {
+  font-size: 0.875rem;
+}
+
 .wear-form__source {
   display: grid;
   gap: 3px;
@@ -3645,11 +3649,12 @@ a.item-detail-lineage__item:focus-visible {
   gap: 7px 14px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 
 .history-card__facts span,
-.record-card__place {
+.record-card__place,
+.wear-log-coffee {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -5632,21 +5637,6 @@ a.item-detail-lineage__item:focus-visible {
     border-radius: 0 0 22px 22px;
   }
 }
-.wear-form__hvac {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.wear-form__hvac legend {
-  padding: 0 6px;
-  color: var(--ink);
-  font-weight: 700;
-}
-
 .place-hvac-layout {
   display: grid;
   gap: 18px;

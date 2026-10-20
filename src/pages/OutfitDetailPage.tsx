@@ -31,6 +31,7 @@ import type { RecommendationNavigationState } from '../lib/navigation'
 import { getOutfitStats, outfitLabel } from '../lib/outfits'
 import { formatTemperatureRange } from '../lib/temperature-range'
 import { feelingLabels, ratingLabels, recommendationLabels } from '../lib/types'
+import { WearLogCoffee } from '../components/WearLogCoffee'
 
 function TransportIcon({ name }: { name: string }) {
   const iconProps = { size: 15, 'aria-hidden': true as const }
@@ -454,6 +455,7 @@ export function OutfitDetailPage() {
                         <Footprints size={15} />
                         걷기 {log.longWalkCondition === 'yes' ? '해당' : '해당 없음'}
                       </span>
+                      <WearLogCoffee coffee={log.coffee} />
                     </div>
                     {log.memo?.trim() ? (
                       <p className="history-card__memo">

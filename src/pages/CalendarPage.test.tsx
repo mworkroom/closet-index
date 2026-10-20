@@ -99,6 +99,7 @@ describe('Phase 3.5 Calendar', () => {
           {
             ...structuredClone(demoData.wearLogs[0]),
             id: 'log-second-outfit',
+            coffee: 'hot',
             outfitId: 'outfit-summer',
             submissionToken: 'calendar-multiple-test',
             createdAt: '2026-04-12T18:00:00+09:00',
@@ -118,6 +119,8 @@ describe('Phase 3.5 Calendar', () => {
     })
     expect(within(dialog).getByText('2 OUTFITS')).toBeInTheDocument()
     expect(within(dialog).getAllByRole('link')).toHaveLength(2)
+    expect(within(dialog).getByLabelText('커피 뜨아')).toBeVisible()
+    expect(dialog.querySelectorAll('.wear-log-coffee')).toHaveLength(1)
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(trigger).toHaveFocus()

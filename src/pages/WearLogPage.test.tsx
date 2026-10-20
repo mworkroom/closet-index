@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -80,6 +80,55 @@ const recommendationInput = {
   placeId: null,
   transportModeId: null,
 }
+
+describe('WearLogPage coffee and simplified form', () => {
+  afterEach(() => {
+    cleanup()
+    window.localStorage.clear()
+  })
+
+  it('기존 기록은 해당 없음이고 커피는 마지막 입력란이며 설명과 HVAC 중첩은 없다', async () => {
+    renderWearLogRoute(new DemoRepository(), '/records/log-3/edit')
+    const coffee = await screen.findByRole('combobox', { name: '커피' })
+    expect(coffee).toHaveValue('none')
+    expect(within(coffee).getAllByRole('option').map((option) => option.textContent))
+      .toEqual(['해당 없음', '아아', '뜨아'])
+    const fields = document.querySelectorAll('.wear-form .field')
+    expect(fields[fields.length - 1]).toContainElement(coffee)
+    expect(document.querySelector('.wear-form .field-help')).toBeNull()
+    expect(screen.queryByText('그날 실제 HVAC')).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: '냉난방' }).closest('fieldset')).toBeNull()
+    expect(screen.getByRole('textbox', { name: '메모' })).not.toHaveAttribute('placeholder')
+  })
+
+  it.each(['none', 'iced', 'hot'] as const)('신규 기록의 커피 %s 선택을 저장한다', async (coffee) => {
+    const user = userEvent.setup()
+    const repository = new DemoRepository()
+    const createWearLog = vi.spyOn(repository, 'createWearLog')
+    renderWearLogRoute(repository, '/wear/outfit-favorite', { input: recommendationInput })
+    await user.selectOptions(await screen.findByRole('combobox', { name: '커피' }), coffee)
+    await user.click(screen.getByRole('button', { name: '착용 기록 저장' }))
+    await waitFor(() => expect(createWearLog).toHaveBeenCalledWith(expect.objectContaining({ coffee })))
+    expect((await repository.load()).wearLogs.at(-1)?.coffee).toBe(coffee)
+  })
+
+  it('아아를 다시 불러와 뜨아로 수정하고 해당 없음으로 지운다', async () => {
+    const user = userEvent.setup()
+    const repository = new DemoRepository()
+    const initial = (await repository.load()).wearLogs.find((log) => log.id === 'log-3')!
+    await repository.updateWearLog(initial.id, { ...initial, coffee: 'iced' })
+    for (const [before, after] of [['iced', 'hot'], ['hot', 'none']] as const) {
+      renderWearLogRoute(repository, '/records/log-3/edit')
+      const select = await screen.findByRole('combobox', { name: '커피' })
+      await waitFor(() => expect(select).toHaveValue(before))
+      await user.selectOptions(select, after)
+      await user.click(screen.getByRole('button', { name: '수정 저장' }))
+      await screen.findByText('calendar')
+      expect((await repository.load()).wearLogs.find((log) => log.id === 'log-3')?.coffee).toBe(after)
+      cleanup()
+    }
+  })
+})
 
 describe('WearLogPage weather provenance', () => {
   afterEach(() => {

@@ -8,6 +8,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { OutfitVisual } from '../components/OutfitVisual'
+import { WearLogCoffee } from '../components/WearLogCoffee'
 import { ErrorState, LoadingState } from '../components/States'
 import { useClosetData } from '../context/DataContext'
 import {
@@ -318,6 +319,7 @@ export function CalendarPage() {
                           {place}
                         </small>
                       )}
+                      <WearLogCoffee coffee={log.coffee} />
                     </span>
                     <ChevronRight size={20} aria-hidden="true" />
                   </Link>

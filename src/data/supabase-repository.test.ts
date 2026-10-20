@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { WearLogInput } from '../lib/types'
 import { collectAllPages } from './supabase-repository'
-import { toWearLogMutableRow, toWearLogPatchRow } from './supabase/shared'
+import { toWearLog, toWearLogMutableRow, toWearLogPatchRow, type WearLogRow } from './supabase/shared'
 
 const wearLogInput: WearLogInput = {
   outfitId: 'outfit-1',
@@ -109,5 +109,18 @@ describe('Wear Log HVAC repository payloads', () => {
       observed_hvac_mode: 'off',
       observed_hvac_intensity: null,
     })
+  })
+})
+
+describe('Wear Log coffee persistence', () => {
+  it.each(['none', 'iced', 'hot'] as const)('커피 %s를 읽고 전체 저장에 포함한다', (coffee) => {
+    expect(toWearLogMutableRow({ ...wearLogInput, coffee }).coffee).toBe(coffee)
+    expect(toWearLog({ coffee } as WearLogRow).coffee).toBe(coffee)
+  })
+
+  it('이전 입력은 해당 없음으로 처리하고 다른 필드 부분 수정은 커피를 건드리지 않는다', () => {
+    expect(toWearLogMutableRow(wearLogInput).coffee).toBe('none')
+    expect(toWearLog({} as WearLogRow).coffee).toBe('none')
+    expect(toWearLogPatchRow({ memo: '수정' })).toEqual({ memo: '수정' })
   })
 })

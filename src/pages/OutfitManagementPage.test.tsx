@@ -136,6 +136,22 @@ describe('Outfit clone and archive management', () => {
     expect(within(filledMemoCard!).getByText('전체적으로 만족')).toBeInTheDocument()
   })
 
+  it.each([
+    [undefined, null], ['none', null], ['iced', '아아'], ['hot', '뜨아'],
+  ] as const)('커피 %s는 아아 또는 뜨아일 때만 표시한다', async (coffee, label) => {
+    const repository = new DemoRepository()
+    const data = await repository.load()
+    data.wearLogs.find((log) => log.id === 'log-1')!.coffee = coffee
+    vi.spyOn(repository, 'load').mockResolvedValue(data)
+    renderOutfitRoutes(repository, '/outfits/outfit-favorite')
+    const card = (await screen.findByText('2026-04-12')).closest<HTMLElement>('.history-card')!
+    if (label) {
+      expect(within(card).getByLabelText(`커피 ${label}`)).toHaveTextContent(label)
+    } else {
+      expect(card.querySelector('.wear-log-coffee')).toBeNull()
+    }
+  })
+
   it('착용 기록이 없는 Outfit은 확인 뒤 영구 삭제한다', async () => {
     const user = userEvent.setup()
     const repository = new DemoRepository()

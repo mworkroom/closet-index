@@ -20,13 +20,14 @@ import {
   transportOptionsForSelection,
 } from '../lib/transport-options'
 import type {
+  CoffeeChoice,
   ConditionChoice,
   HvacIntensity,
   HvacMode,
   ThermalFeeling,
   WearLogInput,
 } from '../lib/types'
-import { conditionLabels, feelingLabels } from '../lib/types'
+import { coffeeLabels, conditionLabels, feelingLabels } from '../lib/types'
 
 function optionalInteger(value: string) {
   if (value.trim() === '') return null
@@ -74,6 +75,7 @@ export function WearLogPage() {
   const [observedHvacIntensity, setObservedHvacIntensity] =
     useState<HvacIntensity | null>(null)
   const [memo, setMemo] = useState('')
+  const [coffee, setCoffee] = useState<CoffeeChoice>('none')
   const [submissionToken] = useState(() => crypto.randomUUID())
   const [saving, setSaving] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
@@ -151,6 +153,7 @@ export function WearLogPage() {
       setObservedHvacMode(existing.observedHvacMode)
       setObservedHvacIntensity(existing.observedHvacIntensity)
       setMemo(existing.memo ?? '')
+      setCoffee(existing.coffee ?? 'none')
     } else if (navigationState.input) {
       setTempOut(String(navigationState.input.tempOut))
       setTempBack(
@@ -218,6 +221,7 @@ export function WearLogPage() {
         observedHvacIntensity,
       ),
       memo: memo.trim() || null,
+      coffee,
       temperatureSource:
         temperatureSource === 'weather' ? 'weather' : 'manual',
       weatherLocationId:
@@ -316,9 +320,6 @@ export function WearLogPage() {
               </div>
             </label>
           </div>
-          <p className="field-help">
-            귀가 온도를 비우면 추천 계산에서는 출발 온도와 같은 값으로 봅니다.
-          </p>
 
           <div className="field-grid field-grid--two">
             <label className="field">
@@ -415,65 +416,70 @@ export function WearLogPage() {
               </select>
             </label>
           </div>
-          <p className="field-help">
-            10~20분 이동은 열감이 거의 없으면 근거리, 땀·빠른 지속 보행처럼
-            체열이 뚜렷하게 오르면 지속을 선택합니다.
-          </p>
-
-          <fieldset className="wear-form__hvac">
-            <legend>그날 실제 HVAC</legend>
-            <div className="field-grid field-grid--two">
-              <label className="field">
-                <span>냉난방</span>
-                <select
-                  value={observedHvacMode}
-                  onChange={(event) => {
-                    const mode = event.target.value as HvacMode
-                    setObservedHvacMode(mode)
-                    setObservedHvacIntensity((current) =>
-                      normalizedHvacIntensity(mode, current),
-                    )
-                  }}
-                >
-                  {HVAC_MODES.map((mode) => (
-                    <option value={mode} key={mode}>
-                      {hvacModeLabels[mode]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                <span>강도</span>
-                <select
-                  value={observedHvacIntensity ?? ''}
-                  disabled={observedHvacMode === 'off'}
-                  onChange={(event) =>
-                    setObservedHvacIntensity(
-                      event.target.value as HvacIntensity,
-                    )
-                  }
-                >
-                  {observedHvacMode === 'off' && (
-                    <option value="">해당 없음</option>
-                  )}
-                  {HVAC_INTENSITIES.map((intensity) => (
-                    <option value={intensity} key={intensity}>
-                      {hvacIntensityLabels[intensity]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </fieldset>
+          <div className="field-grid field-grid--two">
+            <label className="field">
+              <span>냉난방</span>
+              <select
+                value={observedHvacMode}
+                onChange={(event) => {
+                  const mode = event.target.value as HvacMode
+                  setObservedHvacMode(mode)
+                  setObservedHvacIntensity((current) =>
+                    normalizedHvacIntensity(mode, current),
+                  )
+                }}
+              >
+                {HVAC_MODES.map((mode) => (
+                  <option value={mode} key={mode}>
+                    {hvacModeLabels[mode]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>강도</span>
+              <select
+                value={observedHvacIntensity ?? ''}
+                disabled={observedHvacMode === 'off'}
+                onChange={(event) =>
+                  setObservedHvacIntensity(
+                    event.target.value as HvacIntensity,
+                  )
+                }
+              >
+                {observedHvacMode === 'off' && (
+                  <option value="">해당 없음</option>
+                )}
+                {HVAC_INTENSITIES.map((intensity) => (
+                  <option value={intensity} key={intensity}>
+                    {hvacIntensityLabels[intensity]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           <label className="field">
             <span>메모</span>
             <textarea
               rows={3}
               value={memo}
-              placeholder="필요한 경우에만 기록"
               onChange={(event) => setMemo(event.target.value)}
             />
+          </label>
+
+          <label className="field">
+            <span>커피</span>
+            <select
+              value={coffee}
+              onChange={(event) => setCoffee(event.target.value as CoffeeChoice)}
+            >
+              {(Object.keys(coffeeLabels) as CoffeeChoice[]).map((value) => (
+                <option value={value} key={value}>
+                  {coffeeLabels[value]}
+                </option>
+              ))}
+            </select>
           </label>
 
           {validationError && (

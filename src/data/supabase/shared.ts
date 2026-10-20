@@ -51,6 +51,7 @@ export interface OutfitItemRow {
 }
 
 export interface WearLogRow {
+  coffee?: WearLog['coffee']
   id: string
   outfit_id: string
   worn_on: string
@@ -176,6 +177,7 @@ export function toOutfitItemWriteRow(item: OutfitItemWriteInput) {
 
 export function toWearLog(row: WearLogRow): WearLog {
   return {
+    coffee: row.coffee ?? 'none',
     id: row.id,
     outfitId: row.outfit_id,
     wornOn: row.worn_on,
@@ -220,6 +222,7 @@ export function nullableNumericValue(value: number | string | null) {
 
 export function toWearLogMutableRow(input: WearLogInput) {
   return {
+    coffee: input.coffee ?? 'none',
     outfit_id: input.outfitId,
     worn_on: input.wornOn,
     temp_out: input.tempOut,

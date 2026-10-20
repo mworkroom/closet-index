@@ -189,6 +189,7 @@ Legacy Link cleanup 뒤 production catalog의 `public.closet_*` table 16개와 R
 
 ### 4.11 `closet_wear_logs`
 
+- `coffee`: `none`(해당 없음, 기본값), `iced`(아아), `hot`(뜨아). 기존 행은 `none`. 메모나 HVAC와 독립적인 단일 착용 속성이므로 기존 테이블의 열 하나로 저장하며 별도 테이블·enum·RPC는 추가하지 않는다.
 - 주요 columns: `outfit_id`, `worn_on`, 출발·귀가 온도와 체감, 비·도보 조건, 장소·교통·날씨 provenance, `submission_token`, memo.
 - foreign keys: `outfit_id`, `place_id`, `transport_mode_id`, `weather_location_id`가 각 업무 table을 `ON DELETE RESTRICT`로 참조한다.
 - 읽기: `src/data/supabase/snapshot.ts`, `src/data/supabase/wear-logs.ts`, Statistics·Calendar·Outfit 상세.
