@@ -51,10 +51,10 @@ describe('section filter persistence', () => {
     await user.selectOptions(category, 'top')
     expect(category).toHaveValue('top')
     expect(
-      await screen.findByRole('link', {
+      screen.queryByRole('link', {
         name: '네이비 티셔츠 아이템 상세 보기',
       }),
-    ).toBeInTheDocument()
+    ).not.toBeInTheDocument()
     expect(
       screen.getByRole('link', {
         name: '아이보리 니트 아이템 상세 보기',
@@ -76,6 +76,38 @@ describe('section filter persistence', () => {
       await screen.findByRole('combobox', { name: '카테고리' }),
     ).toHaveValue('top')
     expect(screen.getByRole('checkbox', { name: 'Unworn' })).toBeChecked()
+  })
+
+  it('Tshirts-inner는 기본 제외하고 포함 선택과 복원, 초기화를 지원한다', async () => {
+    const user = userEvent.setup()
+    // 새 옵션이 없던 기존 필터도 기본 제외로 읽는다.
+    window.localStorage.setItem(
+      'closet-index:closet-filters:v2',
+      JSON.stringify({ categoryGroup: 'top' }),
+    )
+    const first = renderCloset()
+    await screen.findByRole('link', { name: /아이보리 니트 아이템 상세 보기/ })
+    const include = screen.getByRole('checkbox', { name: 'Tshirts-inner 포함' })
+    expect(include).not.toBeChecked()
+    expect(screen.queryByRole('link', { name: /네이비 티셔츠 아이템 상세 보기/ })).not.toBeInTheDocument()
+
+    await user.click(include)
+    expect(await screen.findByRole('link', { name: /네이비 티셔츠 아이템 상세 보기/ })).toBeInTheDocument()
+    first.unmount()
+    renderCloset()
+    expect(await screen.findByRole('checkbox', { name: 'Tshirts-inner 포함' })).toBeChecked()
+    expect(await screen.findByRole('link', { name: /네이비 티셔츠 아이템 상세 보기/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Tshirts-inner 포함' }))
+    expect(screen.queryByRole('link', { name: /네이비 티셔츠 아이템 상세 보기/ })).not.toBeInTheDocument()
+    await user.selectOptions(screen.getByRole('combobox', { name: '카테고리' }), '')
+    expect(screen.queryByRole('link', { name: /네이비 티셔츠 아이템 상세 보기/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Tshirts-inner 포함' }))
+    await user.type(screen.getByRole('searchbox', { name: '아이템 검색' }), '없는 아이템')
+    await user.click(screen.getByRole('button', { name: '필터 초기화' }))
+    expect(screen.getByRole('checkbox', { name: 'Tshirts-inner 포함' })).not.toBeChecked()
+    expect(screen.queryByRole('link', { name: /네이비 티셔츠 아이템 상세 보기/ })).not.toBeInTheDocument()
   })
 
   it('Closet에서 Made Item만 거르고 선택 상태를 복원한다', async () => {

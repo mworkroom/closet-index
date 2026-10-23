@@ -39,6 +39,7 @@ interface StoredClosetFilters {
   categoryGroup: ItemCategoryFilterGroupId | ''
   color: string
   includeRetired: boolean
+  includeTshirtsInner: boolean
   madeOnly: boolean
   unwornOnly: boolean
   wishOnly: boolean
@@ -50,6 +51,7 @@ const defaultFilters: StoredClosetFilters = {
   categoryGroup: '',
   color: '',
   includeRetired: false,
+  includeTshirtsInner: false,
   madeOnly: false,
   unwornOnly: false,
   wishOnly: false,
@@ -83,6 +85,7 @@ function readStoredFilters(): StoredClosetFilters {
         typeof parsed.includeRetired === 'boolean'
           ? parsed.includeRetired
           : false,
+      includeTshirtsInner: parsed.includeTshirtsInner === true,
       madeOnly: typeof parsed.madeOnly === 'boolean' ? parsed.madeOnly : false,
       unwornOnly:
         typeof parsed.unwornOnly === 'boolean' ? parsed.unwornOnly : false,
@@ -110,6 +113,9 @@ export function ClosetPage() {
   const [includeRetired, setIncludeRetired] = useState(
     initialFilters.includeRetired,
   )
+  const [includeTshirtsInner, setIncludeTshirtsInner] = useState(
+    initialFilters.includeTshirtsInner,
+  )
   const [madeOnly, setMadeOnly] = useState(initialFilters.madeOnly)
   const [unwornOnly, setUnwornOnly] = useState(initialFilters.unwornOnly)
   const [wishOnly, setWishOnly] = useState(initialFilters.wishOnly)
@@ -123,6 +129,7 @@ export function ClosetPage() {
       categoryGroup,
       color,
       includeRetired,
+      includeTshirtsInner,
       madeOnly,
       unwornOnly,
       wishOnly,
@@ -137,7 +144,17 @@ export function ClosetPage() {
     } catch {
       // Storage can be unavailable in private browsing; filters still work in memory.
     }
-  }, [categoryGroup, color, includeRetired, madeOnly, sort, temperature, unwornOnly, wishOnly])
+  }, [
+    categoryGroup,
+    color,
+    includeRetired,
+    includeTshirtsInner,
+    madeOnly,
+    sort,
+    temperature,
+    unwornOnly,
+    wishOnly,
+  ])
 
   useEffect(() => {
     setVisibleItemCount(COLLECTION_BATCH_SIZE)
@@ -146,6 +163,7 @@ export function ClosetPage() {
     categoryGroup,
     color,
     includeRetired,
+    includeTshirtsInner,
     madeOnly,
     query,
     sort,
@@ -182,6 +200,12 @@ export function ClosetPage() {
       data.items.filter((item) => {
         if (!isItemVisibleInWardrobeSelection(item)) return false
         if (!includeRetired && item.retired) return false
+        if (
+          !includeTshirtsInner &&
+          item.category.trim().toLocaleLowerCase('en') === 'top-t-shirts-innerwear'
+        ) {
+          return false
+        }
         if (madeOnly && !isMadeItemCategory(item)) return false
         if (unwornOnly && wornItemIds.has(item.id)) return false
         if (wishOnly && !isWishItem(item)) return false
@@ -202,6 +226,7 @@ export function ClosetPage() {
     color,
     data,
     includeRetired,
+    includeTshirtsInner,
     madeOnly,
     query,
     sort,
@@ -267,6 +292,7 @@ export function ClosetPage() {
     setCategoryGroup('')
     setColor('')
     setIncludeRetired(false)
+    setIncludeTshirtsInner(false)
     setMadeOnly(false)
     setUnwornOnly(false)
     setWishOnly(false)
@@ -355,23 +381,7 @@ export function ClosetPage() {
           </label>
         </div>
 
-        <div className="check-stack">
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={unwornOnly}
-              onChange={(event) => setUnwornOnly(event.target.checked)}
-            />
-            Unworn
-          </label>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={includeRetired}
-              onChange={(event) => setIncludeRetired(event.target.checked)}
-            />
-            Retired 포함
-          </label>
+        <div className="check-stack closet-filter-checks">
           <label className="check-row">
             <input
               type="checkbox"
@@ -383,10 +393,36 @@ export function ClosetPage() {
           <label className="check-row">
             <input
               type="checkbox"
+              checked={unwornOnly}
+              onChange={(event) => setUnwornOnly(event.target.checked)}
+            />
+            Unworn
+          </label>
+          <label className="check-row">
+            <input
+              type="checkbox"
               checked={wishOnly}
               onChange={(event) => setWishOnly(event.target.checked)}
             />
             Wish
+          </label>
+        </div>
+        <div className="check-stack closet-filter-checks">
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={includeRetired}
+              onChange={(event) => setIncludeRetired(event.target.checked)}
+            />
+            Retired 포함
+          </label>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={includeTshirtsInner}
+              onChange={(event) => setIncludeTshirtsInner(event.target.checked)}
+            />
+            Tshirts-inner 포함
           </label>
         </div>
       </section>

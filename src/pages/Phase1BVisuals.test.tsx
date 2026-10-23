@@ -115,11 +115,13 @@ describe('Phase 1B screen visuals', () => {
   })
 
   it('CLOSET 행에서 cutout과 스와치 fallback을 함께 유지한다', async () => {
+    const user = userEvent.setup()
     renderRoute('/closet', '/closet', <ClosetPage />)
 
     const cardiganLink = await screen.findByRole('link', {
       name: /블루 가디건/,
     })
+    await user.click(screen.getByRole('checkbox', { name: 'Tshirts-inner 포함' }))
     const knitLink = screen.getByRole('link', { name: /아이보리 니트/ })
     const grid = document.querySelector<HTMLElement>('.item-grid')
     const cardigan = demoData.items.find((item) => item.id === 'item-cardigan')

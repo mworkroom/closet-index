@@ -1227,6 +1227,10 @@ button:disabled {
   font-weight: 620;
 }
 
+.closet-filter-checks .check-row {
+  font-size: 0.875rem;
+}
+
 .temperature-filter {
   display: grid;
   grid-template-columns: auto 1fr auto 1fr;

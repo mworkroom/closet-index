@@ -81,6 +81,7 @@ describe('Closet 오늘 온도 필터', () => {
       screen.getByRole('combobox', { name: '카테고리' }),
       'top',
     )
+    await user.click(screen.getByRole('checkbox', { name: 'Tshirts-inner 포함' }))
     await user.type(
       screen.getByRole('searchbox', { name: '아이템 검색' }),
       'T-shirts',
