@@ -128,8 +128,8 @@ Legacy Link cleanup 뒤 production catalog의 `public.closet_*` table 16개와 R
 
 ### 4.4 `closet_items`
 
-- 주요 columns: `id`, `name`, `category`, `semantic_color`, `palette_id`, `display_hex`, `seasons`, `rain_ok`, `long_walk_ok`, `memo`, `acquired_on`.
-- 로컬 마이그레이션 `20261126133036_item_lifecycle_status.sql` 적용 후 기존 `retired` 컬럼은 `status` (`active`, `indoor`, `discarded`)로 전환되고, 선택 입력인 `discarded_on` 하나가 추가된다.
+- 주요 columns: `id`, `name`, `category`, `semantic_color`, `palette_id`, `display_hex`, `seasons`, `rain_ok`, `long_walk_ok`, `memo`, `acquired_on`, `status`, `discarded_on`.
+- 2026-11-26 운영 마이그레이션 `20261126134500_item_lifecycle_status.sql`에서 기존 `retired` 컬럼을 `status` (`active`, `indoor`, `discarded`)로 전환하고 선택 입력인 `discarded_on` 하나를 추가했다. Item 478개 중 기존 Retired 94개가 실내복으로 전환됐다. Item 상태 매핑과 ID, 착장 연결 2,638개, 착용 기록 854개를 전후 대조했다.
 - foreign keys: `palette_id -> closet_color_palette(id)`; 공통 workspace FK.
 - 읽기: `src/data/supabase/items.ts`, `src/data/supabase/snapshot.ts`, Statistics·Closet·Lineage 화면과 여러 audit/upload script.
 - 쓰기: `SupabaseItemRepository`의 create/update/suitability. 상태와 폐기일은 Item update에 포함된다. 삭제는 `closet-item-image` Edge Function과 `delete_closet_item_if_unreferenced` RPC가 처리한다.
