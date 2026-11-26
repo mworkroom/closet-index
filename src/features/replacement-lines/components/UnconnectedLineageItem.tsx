@@ -1,3 +1,4 @@
+import { ITEM_STATUS_LABELS } from '../../../lib/items'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -144,7 +145,7 @@ export function UnconnectedLineageItem({
         <span>
           <strong>{item.name}</strong>
           <small>
-            {acquisitionLabel(item.acquiredOn)} · {item.retired ? 'Retired' : '사용 중'}
+            {acquisitionLabel(item.acquiredOn)} · {ITEM_STATUS_LABELS[item.status]}
           </small>
         </span>
       </Link>

@@ -9,7 +9,7 @@ import { buildReplacementLineOverview } from './replacement-line-overview'
 function item(
   id: string,
   options: Partial<
-    Pick<Item, 'retired' | 'acquiredOn' | 'name' | 'semanticColor' | 'displayHex'>
+    Pick<Item, 'status' | 'acquiredOn' | 'name' | 'semanticColor' | 'displayHex'>
   > = {},
 ): Item {
   return {
@@ -19,7 +19,8 @@ function item(
     semanticColor: options.semanticColor ?? null,
     displayHex: options.displayHex ?? '#222222',
     seasons: ['Summer'],
-    retired: options.retired ?? false,
+    status: options.status ?? 'active',
+    discardedOn: null,
     rainOk: true,
     longWalkOk: true,
     memo: null,
@@ -65,7 +66,7 @@ describe('Replacement Line overview', () => {
     const overview = buildReplacementLineOverview(snapshot, [
       item('active-old', { acquiredOn: '2024-01-01' }),
       item('active-new', { acquiredOn: '2026-07-01' }),
-      item('retired', { retired: true, acquiredOn: '2025-02-01' }),
+      item('retired', { status: 'indoor', acquiredOn: '2025-02-01' }),
     ])
 
     expect(overview.groups.map((group) => group.label)).toEqual([

@@ -197,7 +197,7 @@ describe('Outfit clone and archive management', () => {
     ).not.toBeInTheDocument()
 
     await user.click(
-      screen.getByRole('checkbox', { name: 'Error·Retired·보관 포함' }),
+      screen.getByRole('checkbox', { name: 'Error·실내복·폐기·보관 포함' }),
     )
 
     expect(

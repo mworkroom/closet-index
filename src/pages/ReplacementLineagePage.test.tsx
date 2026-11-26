@@ -109,7 +109,7 @@ describe('ReplacementLineagePage', () => {
     )
 
     expect(await screen.findByRole('heading', { name: 'Soft Layer' })).toBeInTheDocument()
-    expect(screen.getByText('사용 중 2 · Retired 0')).toBeInTheDocument()
+    expect(screen.getByText('사용 중 2 · 실내복·폐기 0')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'G0 · 시작 아이템' })).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'G1 · 시작 아이템에서 이어짐' }),
@@ -618,7 +618,7 @@ describe('ReplacementLineagePage', () => {
       ),
     ).toBeInTheDocument()
     expect(document.querySelector('.topbar__subtitle')).toHaveTextContent(
-      '사용 중 3 · Retired 0',
+      '사용 중 3 · 실내복·폐기 0',
     )
     const unconnectedSection = screen
       .getByRole('heading', { name: '계보 연결 전' })

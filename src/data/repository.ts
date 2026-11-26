@@ -3,7 +3,7 @@ import type {
   Item,
   ItemCreateInput,
   ItemImageUploadInput,
-  ItemWriteInput,
+  ItemUpdateInput,
   MatchingOutfit,
   Outfit,
   OutfitCreateInput,
@@ -33,12 +33,11 @@ export interface ItemImageAssetRepository {
 
 export interface ItemCommandRepository {
   createItem(input: ItemCreateInput): Promise<Item>
-  updateItem(itemId: string, input: ItemWriteInput): Promise<Item>
+  updateItem(itemId: string, input: ItemUpdateInput): Promise<Item>
   replaceItemImage(
     itemId: string,
     input: ItemImageUploadInput,
   ): Promise<void>
-  setItemRetired(itemId: string, retired: boolean): Promise<void>
   deleteItem(itemId: string): Promise<void>
   updateItemSuitability(
     itemId: string,

@@ -197,11 +197,11 @@ export function buildReplacementLineOverview(
         .map((itemId) => itemsById.get(itemId))
         .filter((item): item is Item => Boolean(item))
       const activeItems = resolvedItems
-        .filter((item) => !item.retired)
+        .filter((item) => item.status === 'active')
         .map(toItemOverview)
         .sort((left, right) => compareText(left.item.name, right.item.name))
       const retiredItems = resolvedItems
-        .filter((item) => item.retired)
+        .filter((item) => item.status !== 'active')
         .map(toItemOverview)
         .sort((left, right) => compareText(left.item.name, right.item.name))
       const activeAcquiredDates = activeItems
@@ -352,8 +352,8 @@ export function buildReplacementLineOverview(
       archivedLineCount: archivedLines.length,
       membershipCount: activeMemberships.length,
       uniqueItemCount: uniqueItemIds.size,
-      activeItemCount: resolvedUniqueItems.filter((item) => !item.retired).length,
-      retiredItemCount: resolvedUniqueItems.filter((item) => item.retired).length,
+      activeItemCount: resolvedUniqueItems.filter((item) => item.status === 'active').length,
+      retiredItemCount: resolvedUniqueItems.filter((item) => item.status !== 'active').length,
       emptyLineCount: lines.filter((line) => line.membershipCount === 0).length,
       singleItemLineCount: lines.filter((line) => line.membershipCount === 1)
         .length,

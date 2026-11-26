@@ -83,7 +83,7 @@ describe('item temperature evidence', () => {
     const data: AppData = structuredClone(demoData)
     const belt = data.items.find((item) => item.id === 'item-belt')
     if (!belt) throw new Error('fixture missing')
-    belt.retired = true
+    belt.status = 'indoor'
     data.outfits.push({
       id: 'outfit-archived-belt',
       displayName: '보관된 벨트 착장',

@@ -50,7 +50,6 @@ function createRepository(
     updateItem: vi.fn(),
     deleteItem: vi.fn(async () => undefined),
     replaceItemImage: vi.fn(async () => undefined),
-    setItemRetired: vi.fn(async () => undefined),
     updateItemSuitability: vi.fn(async () => undefined),
     findMatchingOutfits: vi.fn(),
     createOutfit: vi.fn(),

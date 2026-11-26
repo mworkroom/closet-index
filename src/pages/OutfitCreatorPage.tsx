@@ -216,7 +216,7 @@ export function OutfitCreatorPage() {
     return sortItems(
       data.items.filter((item) => {
         if (!isItemVisibleInWardrobeSelection(item)) return false
-        if (!includeRetired && item.retired) return false
+        if (!includeRetired && item.status !== 'active') return false
         if (
           categoryGroup &&
           getItemCategoryGroupId(item.category) !== categoryGroup
@@ -612,7 +612,7 @@ export function OutfitCreatorPage() {
                   checked={includeRetired}
                   onChange={(event) => setIncludeRetired(event.target.checked)}
                 />
-                Retired 포함
+                실내복·폐기 포함
               </label>
             </div>
           </section>

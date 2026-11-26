@@ -15,7 +15,8 @@ function item(category: string, options: Partial<Item> = {}): Item {
     semanticColor: null,
     displayHex: '#222222',
     seasons: [],
-    retired: false,
+    status: 'active',
+    discardedOn: null,
     rainOk: true,
     longWalkOk: true,
     memo: null,
@@ -173,7 +174,7 @@ describe('purchase replenishment calculation', () => {
     ).toBe(0)
     expect(
       getPurchaseCycleStatus({
-        item: item('Socks', { retired: true }),
+        item: item('Socks', { status: 'indoor' }),
         events: [],
         outfits,
         wearLogs: [],

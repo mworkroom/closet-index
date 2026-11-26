@@ -199,7 +199,7 @@ export function ClosetPage() {
     return sortItems(
       data.items.filter((item) => {
         if (!isItemVisibleInWardrobeSelection(item)) return false
-        if (!includeRetired && item.retired) return false
+        if (!includeRetired && item.status !== 'active') return false
         if (
           !includeTshirtsInner &&
           item.category.trim().toLocaleLowerCase('en') === 'top-t-shirts-innerwear'
@@ -414,7 +414,7 @@ export function ClosetPage() {
               checked={includeRetired}
               onChange={(event) => setIncludeRetired(event.target.checked)}
             />
-            Retired 포함
+            실내복·폐기 포함
           </label>
           <label className="check-row">
             <input

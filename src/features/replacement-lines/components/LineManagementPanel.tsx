@@ -1,3 +1,4 @@
+import { ITEM_STATUS_LABELS } from '../../../lib/items'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -561,7 +562,7 @@ export function LineManagementPanel({
                       <span>
                         <strong>{item.name}</strong>
                         <small>
-                          {item.category} · {item.retired ? 'Retired' : '사용 중'}
+                          {item.category} · {ITEM_STATUS_LABELS[item.status]}
                         </small>
                       </span>
                     </button>

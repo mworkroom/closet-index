@@ -31,7 +31,7 @@ describe('ReplacementLinesPage', () => {
     expect(loadReplacementLines).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('heading', { name: 'Line 관리 현황' })).toBeInTheDocument()
     expect(screen.getByText('고유 Item')).toBeInTheDocument()
-    expect(screen.getByText('Active / Retired')).toBeInTheDocument()
+    expect(screen.getByText('사용 중 / 실내복·폐기')).toBeInTheDocument()
     expect(screen.queryByText('빈 Line')).not.toBeInTheDocument()
     expect(screen.queryByText('단일 Item')).not.toBeInTheDocument()
     expect(screen.queryByText('색상별로 이어 온 Item')).not.toBeInTheDocument()
@@ -135,7 +135,12 @@ describe('ReplacementLinesPage', () => {
 
   it('replaces the single-Item warning with an accessible Line survival badge', async () => {
     const repository = new DemoRepository()
-    await repository.setItemRetired('item-tee', true)
+    const item = (await repository.load()).items.find((entry) => entry.id === 'item-tee')!
+    await repository.updateItem(item.id, {
+      ...item,
+      paletteId: null,
+      lifecycle: { status: 'indoor', discardedOn: null },
+    })
     const snapshot = await repository.replacementLines.load()
     snapshot.lines = snapshot.lines.map((line) =>
       line.id === 'line-navy-tee'

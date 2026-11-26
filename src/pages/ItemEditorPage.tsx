@@ -1,4 +1,4 @@
-import { Archive, RotateCcw, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
@@ -10,8 +10,9 @@ import { getPurchaseReplacementRule } from '../features/replenishment/purchase-r
 import { useItemPurchaseEvents } from '../features/replenishment/useItemPurchaseEvents'
 import { todayInKorea } from '../lib/date'
 import { isLongWalkSuitabilityCategory } from '../lib/item-categories'
+import { ITEM_STATUS_LABELS } from '../lib/items'
 import { COLOR_CATEGORIES } from '../lib/types'
-import type { ItemWriteInput } from '../lib/types'
+import type { ItemStatus, ItemWriteInput } from '../lib/types'
 
 const seasonOptions = [
   { value: 'Spring', label: '봄' },
@@ -47,7 +48,6 @@ export function ItemEditorPage() {
     refresh,
     createItem,
     updateItem,
-    setItemRetired,
     deleteItem,
     purchases,
   } = useClosetData()
@@ -64,14 +64,15 @@ export function ItemEditorPage() {
   )
   const [createId] = useState(() => crypto.randomUUID())
   const [form, setForm] = useState<ItemWriteInput>(initialForm)
+  const [status, setStatus] = useState<ItemStatus>('active')
+  const [discardedOn, setDiscardedOn] = useState<string | null>(null)
+  const today = todayInKorea()
   const [initializedItemId, setInitializedItemId] = useState<string | null>(
     itemId ? null : 'new',
   )
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [showDuplicateWarning, setShowDuplicateWarning] = useState(false)
-  const [retireConfirming, setRetireConfirming] = useState(false)
-  const [retireSaving, setRetireSaving] = useState(false)
   const [deleteConfirming, setDeleteConfirming] = useState(false)
   const [deleteSaving, setDeleteSaving] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -90,6 +91,8 @@ export function ItemEditorPage() {
       memo: editingItem.memo,
       acquiredOn: editingItem.acquiredOn,
     })
+    setStatus(editingItem.status)
+    setDiscardedOn(editingItem.discardedOn)
     setInitializedItemId(itemId)
   }, [editingItem, initializedItemId, itemId])
 
@@ -154,8 +157,15 @@ export function ItemEditorPage() {
     setSaving(true)
     setFormError(null)
     try {
+      const disposalDate = status === 'discarded' ? discardedOn : null
+      const lifecycleChanged = editingItem && (
+        status !== editingItem.status || disposalDate !== editingItem.discardedOn
+      )
       const saved = itemId
-        ? await updateItem(itemId, input)
+        ? await updateItem(itemId, {
+            ...input,
+            ...(lifecycleChanged && { lifecycle: { status, discardedOn: disposalDate } }),
+          })
         : await createItem({ ...input, id: createId })
       navigate(`/closet/${saved.id}`, { replace: true })
     } catch (cause) {
@@ -170,19 +180,6 @@ export function ItemEditorPage() {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!saving) void save(false)
-  }
-
-  const changeRetired = async (retired: boolean) => {
-    if (!editingItem) return
-    setRetireSaving(true)
-    try {
-      await setItemRetired(editingItem.id, retired)
-      setRetireConfirming(false)
-    } catch {
-      // DataContext owns the user-facing error state.
-    } finally {
-      setRetireSaving(false)
-    }
   }
 
   const removeItem = async () => {
@@ -305,6 +302,39 @@ export function ItemEditorPage() {
                 }
               />
             </label>
+            {editingItem && (
+              <label className="field">
+                <span>상태</span>
+                <select
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value as ItemStatus)}
+                >
+                  {Object.entries(ITEM_STATUS_LABELS).map(([value, label]) => (
+                    <option value={value} key={value}>{label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {editingItem && status === 'discarded' && (
+              <div className="item-editor-disposal-date">
+                <label className="field">
+                  <span>폐기일 (선택)</span>
+                  <input
+                    type="date"
+                    max={today}
+                    value={discardedOn ?? ''}
+                    onChange={(event) => setDiscardedOn(event.target.value || null)}
+                  />
+                </label>
+                <button
+                  className="button button--secondary"
+                  type="button"
+                  onClick={() => setDiscardedOn(today)}
+                >
+                  오늘
+                </button>
+              </div>
+            )}
           </div>
 
           <fieldset className="item-editor-seasons">
@@ -442,13 +472,13 @@ export function ItemEditorPage() {
           reload={purchaseEventsState.reload}
           cycle={null}
           isReplacementTarget={false}
-          today={todayInKorea()}
+          today={today}
           variant="general-editor"
         />
       ) : null}
 
       {editingItem && (
-        <section className="record-management" aria-label="Item 삭제 및 Retired 관리">
+        <section className="record-management" aria-label="Item 삭제">
           <div className="record-management__actions">
             <button
               className="button button--danger"
@@ -458,27 +488,6 @@ export function ItemEditorPage() {
             >
               <Trash2 size={17} aria-hidden="true" />
               삭제
-            </button>
-            <button
-              className="button button--secondary"
-              type="button"
-              disabled={retireSaving}
-              onClick={() =>
-                editingItem.retired
-                  ? void changeRetired(false)
-                  : setRetireConfirming(true)
-              }
-            >
-              {editingItem.retired ? (
-                <RotateCcw size={17} aria-hidden="true" />
-              ) : (
-                <Archive size={17} aria-hidden="true" />
-              )}
-              {retireSaving
-                ? '변경 중…'
-                : editingItem.retired
-                  ? 'Retired 해제'
-                  : 'Retired'}
             </button>
           </div>
 
@@ -508,34 +517,6 @@ export function ItemEditorPage() {
                   onClick={() => void removeItem()}
                 >
                   {deleteSaving ? '삭제 중…' : '삭제 확인'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {retireConfirming && !editingItem.retired && (
-            <div className="record-management__confirmation" role="alert">
-              <strong>이 Item을 Retired로 전환할까요?</strong>
-              <p>
-                기존 Outfit과 착용 기록은 유지되며 언제든 Retired를 해제할 수
-                있습니다.
-              </p>
-              <div>
-                <button
-                  className="button button--secondary"
-                  type="button"
-                  disabled={retireSaving}
-                  onClick={() => setRetireConfirming(false)}
-                >
-                  취소
-                </button>
-                <button
-                  className="button button--secondary"
-                  type="button"
-                  disabled={retireSaving}
-                  onClick={() => void changeRetired(true)}
-                >
-                  {retireSaving ? '변경 중…' : 'Retired 확인'}
                 </button>
               </div>
             </div>

@@ -15,7 +15,8 @@ describe('SupabaseRepository Phase 3 writes', () => {
         category: 'Outer-Jacket',
         semantic_color: 'Navy',
         seasons: ['Spring', 'Fall'],
-        retired: false,
+        status: 'active',
+        discarded_on: null,
         rain_ok: true,
         long_walk_ok: true,
         memo: null,
@@ -61,7 +62,8 @@ describe('SupabaseRepository Phase 3 writes', () => {
     expect(item).toMatchObject({
       id: 'item-new',
       displayHex: '#293A5B',
-      retired: false,
+      status: 'active',
+      discardedOn: null,
       image: null,
     })
   })
@@ -152,13 +154,18 @@ describe('SupabaseRepository Phase 3 writes', () => {
     ])
   })
 
-  it('changes only the lifecycle fields when retiring an Item', async () => {
+  it('writes status and the optional disposal date in the workspace-scoped Item update', async () => {
     const builder: Record<string, ReturnType<typeof vi.fn>> = {}
     for (const method of ['update', 'eq', 'select']) {
       builder[method] = vi.fn(() => builder)
     }
     builder.maybeSingle = vi.fn(async () => ({
-      data: { id: 'item-existing' },
+      data: {
+        id: 'item-existing',
+        status: 'discarded',
+        discarded_on: '2026-11-25',
+        color_palette: null,
+      },
       error: null,
     }))
     const client = {
@@ -166,12 +173,28 @@ describe('SupabaseRepository Phase 3 writes', () => {
     } as unknown as SupabaseClient
     const repository = new SupabaseRepository(client, 'workspace')
 
-    await repository.setItemRetired('item-existing', true)
+    const item = await repository.updateItem('item-existing', {
+      name: '재킷',
+      category: 'Outer-Jacket',
+      semanticColor: null,
+      paletteId: null,
+      displayHex: '#293A5B',
+      seasons: [],
+      rainOk: true,
+      longWalkOk: true,
+      memo: null,
+      acquiredOn: null,
+      lifecycle: { status: 'discarded', discardedOn: '2026-11-25' },
+    })
 
     expect(client.from).toHaveBeenCalledWith('closet_items')
-    expect(builder.update).toHaveBeenCalledWith({
-      retired: true,
-      updated_at: expect.any(String),
+    expect(builder.update).toHaveBeenCalledWith(expect.objectContaining({
+      status: 'discarded',
+      discarded_on: '2026-11-25',
+    }))
+    expect(item).toMatchObject({
+      status: 'discarded',
+      discardedOn: '2026-11-25',
     })
     expect(builder.eq).toHaveBeenNthCalledWith(1, 'id', 'item-existing')
     expect(builder.eq).toHaveBeenNthCalledWith(2, 'workspace_id', 'workspace')

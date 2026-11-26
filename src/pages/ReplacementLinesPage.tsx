@@ -48,7 +48,7 @@ function ReplacementLineCard({
       <span className="replacement-line-card__heading">
         <strong>{line.name}</strong>
         <span>
-          Active {line.activeItems.length} · Retired {line.retiredItems.length}
+          사용 중 {line.activeItems.length} · 실내복·폐기 {line.retiredItems.length}
         </span>
       </span>
       <span className="replacement-line-card__count">
@@ -348,7 +348,7 @@ export function ReplacementLinesPage() {
                 <strong>{overview.summary.uniqueItemCount}개</strong>
               </div>
               <div>
-                <span>Active / Retired</span>
+                <span>사용 중 / 실내복·폐기</span>
                 <strong>
                   {overview.summary.activeItemCount} / {overview.summary.retiredItemCount}
                 </strong>

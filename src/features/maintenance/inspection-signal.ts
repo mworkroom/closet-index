@@ -78,7 +78,7 @@ export function getItemInspectionSignals({
   const signals = new Map<string, ItemInspectionSignal>()
   for (const item of items) {
     if (
-      item.retired ||
+      item.status !== 'active' ||
       item.category.trim().toLocaleLowerCase('en-US').includes('innerwear')
     ) {
       continue

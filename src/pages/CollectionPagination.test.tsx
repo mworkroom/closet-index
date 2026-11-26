@@ -30,13 +30,14 @@ describe('Closet과 Lookbook 점진 표시', () => {
 
   it('Closet 아이템을 24개씩 보여주고 검색이 바뀌면 첫 묶음으로 돌아간다', async () => {
     const user = userEvent.setup()
-    const baseItem = demoData.items.find((item) => !item.retired)
+    const baseItem = demoData.items.find((item) => item.status === 'active')
     if (!baseItem) throw new Error('item fixture missing')
     const extraItems = Array.from({ length: 50 }, (_, index) => ({
       ...baseItem,
       id: `pagination-item-${index}`,
       name: `페이지네이션 아이템 ${index}`,
-      retired: false,
+      status: 'active',
+      discardedOn: null,
       acquiredOn: null,
       seasons: [],
     }))

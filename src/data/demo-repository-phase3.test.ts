@@ -34,7 +34,8 @@ describe('DemoRepository Phase 3 writes', () => {
       id: 'item-phase3',
       name: '새 재킷',
       displayHex: '#293A5B',
-      retired: false,
+      status: 'active',
+      discardedOn: null,
       image: null,
     })
     expect(repeated.id).toBe(first.id)

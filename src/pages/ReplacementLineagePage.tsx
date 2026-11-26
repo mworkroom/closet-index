@@ -118,7 +118,7 @@ export function ReplacementLineagePage() {
       subtitle={
         lineage ? (
           <span>
-            사용 중 {lineage.activeCount} · Retired {lineage.retiredCount}
+            사용 중 {lineage.activeCount} · 실내복·폐기 {lineage.retiredCount}
           </span>
         ) : null
       }

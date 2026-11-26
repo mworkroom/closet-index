@@ -155,7 +155,7 @@ function ManagementPage({ kind }: { kind: ManagementPageKind }) {
   const { data, loading, error, refresh, purchases, care } = useClosetData()
   const today = todayInKorea()
   const activeItems = useMemo(
-    () => data?.items.filter((item) => !item.retired) ?? [],
+    () => data?.items.filter((item) => item.status === 'active') ?? [],
     [data],
   )
   const activeItemIds = useMemo(

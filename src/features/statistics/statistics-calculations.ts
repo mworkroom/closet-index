@@ -266,7 +266,7 @@ export function calculateStatistics(
       itemMatchesCategories(item, filters.categories) &&
       itemMatchesSeasons(item, filters.seasons) &&
       itemMatchesColors(item, filters.colors) &&
-      (!filters.excludeRetired || !item.retired),
+      (!filters.excludeRetired || item.status === 'active'),
   )
   const selectedLogsByItem = new Map<string, WearLog[]>()
   const rowsByItem = new Map<string, StatisticsItemRow>()
@@ -280,7 +280,7 @@ export function calculateStatistics(
     rowsByItem.set(item.id, toItemRow(item, allLogs, selectedLogs))
   }
 
-  const activeScopedItems = scopedItems.filter((item) => !item.retired)
+  const activeScopedItems = scopedItems.filter((item) => item.status === 'active')
   const excludedUnknownAcquiredItems = activeScopedItems.filter(
     (item) => isPastYear && !item.acquiredOn,
   )

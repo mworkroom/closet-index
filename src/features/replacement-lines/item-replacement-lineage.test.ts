@@ -6,14 +6,15 @@ const items = [
   { id: 'parent', name: '부모', acquiredOn: '2024-01-01' },
   { id: 'current', name: '현재', acquiredOn: '2025-01-01' },
   { id: 'child', name: '자식', acquiredOn: '2026-01-01' },
-  { id: 'retired-parent', name: 'Retired 부모', acquiredOn: '2023-01-01', retired: true },
+  { id: 'retired-parent', name: '실내복 부모', acquiredOn: '2023-01-01', status: 'indoor' as const },
 ].map(
   (item): Item => ({
     category: 'Top',
     semanticColor: null,
     displayHex: '#111111',
     seasons: [],
-    retired: false,
+    status: 'active',
+    discardedOn: null,
     rainOk: false,
     longWalkOk: false,
     memo: null,

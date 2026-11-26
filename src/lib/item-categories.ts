@@ -180,7 +180,7 @@ export interface ItemCategoryStatisticsGroup
 }
 
 export function getItemCategoryStatistics(
-  items: ReadonlyArray<Pick<Item, 'category' | 'retired'>>,
+  items: ReadonlyArray<Pick<Item, 'category' | 'status'>>,
 ): ItemCategoryStatisticsGroup[] {
   const categoryCounts = new Map<string, DetailedCategoryCount>()
 
@@ -192,7 +192,7 @@ export function getItemCategoryStatistics(
       activeCount: 0,
     }
     existing.totalCount += 1
-    if (!item.retired) existing.activeCount += 1
+    if (item.status === 'active') existing.activeCount += 1
     categoryCounts.set(category, existing)
   }
 

@@ -157,7 +157,7 @@ describe('StatisticsPage Phase 4 item usage', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('Retired 제외 선택을 전체 Item 보기까지 전달하고 Retired Item을 숨긴다', async () => {
+  it('실내복·폐기 제외 선택을 전체 Item 보기까지 전달하고 Retired Item을 숨긴다', async () => {
     const user = userEvent.setup()
     const retiredOutfit = demoData.outfits.find(
       (outfit) => outfit.id === 'outfit-error',
@@ -190,7 +190,7 @@ describe('StatisticsPage Phase 4 item usage', () => {
       name: '전체 기간 활용률',
     })
     const retiredFilter = screen.getByRole('checkbox', {
-      name: 'Retired 제외',
+      name: '실내복·폐기 제외',
     })
     expect(retiredFilter).not.toBeChecked()
 
@@ -215,7 +215,7 @@ describe('StatisticsPage Phase 4 item usage', () => {
     expect(
       screen.getByRole('region', { name: '적용된 통계 조건' }),
     ).toHaveTextContent(
-      'Lifetime · 모든 계절 · 모든 카테고리 · 모든 컬러 · Retired 제외',
+      'Lifetime · 모든 계절 · 모든 카테고리 · 모든 컬러 · 실내복·폐기 제외',
     )
     expect(
       screen.queryByRole('link', {
@@ -248,7 +248,7 @@ describe('StatisticsPage Phase 4 item usage', () => {
       within(filterPanel).getAllByRole('checkbox'),
     ).toHaveLength(1)
     expect(
-      within(filterPanel).getByRole('checkbox', { name: 'Retired 제외' }),
+      within(filterPanel).getByRole('checkbox', { name: '실내복·폐기 제외' }),
     ).toBeInTheDocument()
   })
 

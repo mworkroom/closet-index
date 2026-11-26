@@ -93,7 +93,7 @@ export function getPurchaseCycleStatus({
   wearLogs: readonly WearLog[]
   today: string
 }): PurchaseCycleStatus | null {
-  if (item.retired) return null
+  if (item.status !== 'active') return null
   const rule = getPurchaseReplacementRule(item.category)
   if (!rule) return null
 

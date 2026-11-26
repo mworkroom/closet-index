@@ -20,7 +20,8 @@ function item(id: string, overrides: Partial<Item> = {}): Item {
     category: 'Top-Knitwear',
     seasons: ['Spring'],
     acquiredOn: '2024-01-01',
-    retired: false,
+    status: 'active',
+    discardedOn: null,
     ...overrides,
   }
 }
@@ -78,7 +79,7 @@ describe('Phase 4 statistics calculations', () => {
         item('bag-used', { category: 'Bag-made' }),
         item('top-unknown', { acquiredOn: null }),
         item('innerwear', { category: 'Innerwear', acquiredOn: null }),
-        item('retired-shoes', { category: 'Shoes', retired: true }),
+        item('retired-shoes', { category: 'Shoes', status: 'indoor' }),
         item('future-dress', {
           category: 'Dress',
           acquiredOn: '2027-01-01',
@@ -185,11 +186,11 @@ describe('Phase 4 statistics calculations', () => {
     )
   })
 
-  it('Retired 제외 필터는 착용 통계와 전체 Item 목록에서 Retired Item을 제외한다', () => {
+  it('실내복·폐기 제외 필터는 착용 통계와 전체 Item 목록에서 Retired Item을 제외한다', () => {
     const data = snapshot(
       [
         item('active-top'),
-        item('retired-top', { retired: true }),
+        item('retired-top', { status: 'indoor' }),
       ],
       [outfit('outfit', ['active-top', 'retired-top'])],
       [log('wear-log', 'outfit', '2026-05-05')],

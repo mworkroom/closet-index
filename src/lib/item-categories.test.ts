@@ -112,8 +112,8 @@ describe('item category groups', () => {
 
     expect(
       getItemCategoryStatistics([
-        { category: 'Socks', retired: false },
-        { category: 'Innerwear', retired: false },
+        { category: 'Socks', status: 'active' },
+        { category: 'Innerwear', status: 'active' },
       ]).map(({ id, label }) => ({ id, label })),
     ).toEqual([
       { id: 'acc', label: 'Acc' },
@@ -197,9 +197,9 @@ describe('item category groups', () => {
   it('counts detailed tags and active items inside their upper group', () => {
     expect(
       getItemCategoryStatistics([
-        { category: 'Outer-Cardigan', retired: false },
-        { category: 'Outer-Cardigan', retired: true },
-        { category: 'Outer-Cardigan-made', retired: false },
+        { category: 'Outer-Cardigan', status: 'active' },
+        { category: 'Outer-Cardigan', status: 'indoor' },
+        { category: 'Outer-Cardigan-made', status: 'active' },
       ]),
     ).toEqual([
       {

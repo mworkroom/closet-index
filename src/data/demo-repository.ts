@@ -2,6 +2,7 @@ import type {
   Item,
   ItemCreateInput,
   ItemImageUploadInput,
+  ItemUpdateInput,
   ItemWriteInput,
   MatchingOutfit,
   Outfit,
@@ -54,7 +55,8 @@ function normalizeItem(input: ItemWriteInput, id: string): Item {
     semanticColor: input.semanticColor?.trim() || null,
     displayHex: input.displayHex.toUpperCase(),
     seasons: [...input.seasons],
-    retired: false,
+    status: 'active',
+    discardedOn: null,
     rainOk: input.rainOk,
     longWalkOk: input.longWalkOk,
     memo: input.memo?.trim() || null,
@@ -80,7 +82,14 @@ function readData() {
     const data = JSON.parse(stored) as typeof demoData
     data.weatherLocations ??= structuredClone(demoData.weatherLocations)
     data.placeHvacProfiles ??= []
-    for (const item of data.items) item.currentQuantity ??= null
+    data.items = (data.items as Array<Item & { retired?: boolean }>).map(
+      ({ retired, ...item }) => ({
+        ...item,
+        status: item.status ?? (retired ? 'indoor' : 'active'),
+        discardedOn: item.discardedOn ?? null,
+        currentQuantity: item.currentQuantity ?? null,
+      }),
+    )
     for (const outfit of data.outfits) outfit.archivedAt ??= null
     data.places = data.places.map((place) => ({
       ...place,
@@ -391,15 +400,17 @@ export class DemoRepository implements ClosetRepository {
     return item
   }
 
-  async updateItem(itemId: string, input: ItemWriteInput) {
+  async updateItem(itemId: string, input: ItemUpdateInput) {
     const data = readData()
     const index = data.items.findIndex((item) => item.id === itemId)
     if (index < 0) throw new Error('Item을 찾을 수 없습니다.')
 
     const current = data.items[index]
-    const item = {
+    const lifecycle = input.lifecycle ?? current
+    const item: Item = {
       ...normalizeItem(input, itemId),
-      retired: current.retired,
+      status: lifecycle.status,
+      discardedOn: lifecycle.status === 'discarded' ? lifecycle.discardedOn : null,
       currentQuantity: current.currentQuantity ?? null,
       image: current.image ?? null,
     }
@@ -420,14 +431,6 @@ export class DemoRepository implements ClosetRepository {
       heightPx: input.heightPx,
       expiresAt: null,
     }
-    writeData(data)
-  }
-
-  async setItemRetired(itemId: string, retired: boolean) {
-    const data = readData()
-    const item = data.items.find((entry) => entry.id === itemId)
-    if (!item) throw new Error('Item을 찾을 수 없습니다.')
-    item.retired = retired
     writeData(data)
   }
 

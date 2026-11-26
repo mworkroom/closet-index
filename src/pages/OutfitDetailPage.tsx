@@ -90,7 +90,7 @@ export function OutfitDetailPage() {
   const isWearable =
     Boolean(outfit?.itemIds.length) &&
     items.length === outfit?.itemIds.length &&
-    items.every((item) => !item.retired)
+    items.every((item) => item.status === 'active')
   const placeName = (id: string | null) =>
     data?.places.find((place) => place.id === id)?.name ?? null
   const transportName = (id: string | null) =>

@@ -60,6 +60,15 @@ export interface ItemCreateInput extends ItemWriteInput {
   id: string
 }
 
+export type ItemStatus = 'active' | 'indoor' | 'discarded'
+
+export interface ItemUpdateInput extends ItemWriteInput {
+  lifecycle?: {
+    status: ItemStatus
+    discardedOn: string | null
+  }
+}
+
 export interface ItemImageUploadInput {
   blob: Blob
   widthPx: number
@@ -99,7 +108,8 @@ export interface Item {
   paletteName?: string | null
   displayHex: string
   seasons: string[]
-  retired: boolean
+  status: ItemStatus
+  discardedOn: string | null
   rainOk: boolean
   longWalkOk: boolean
   memo: string | null

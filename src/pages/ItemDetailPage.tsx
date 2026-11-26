@@ -22,7 +22,7 @@ import { useItemPurchaseEvents } from '../features/replenishment/useItemPurchase
 import { formatMonthDayYear, todayInKorea } from '../lib/date'
 import { buildItemTemperatureEvidenceIndex } from '../lib/item-temperature-evidence'
 import { formatTemperatureRange } from '../lib/temperature-range'
-import { isWishItem } from '../lib/items'
+import { ITEM_STATUS_LABELS, isWishItem } from '../lib/items'
 import { getItemStats, getOutfitStats } from '../lib/outfits'
 
 const calendarMonths = Array.from({ length: 12 }, (_, index) => index + 1)
@@ -143,8 +143,8 @@ export function ItemDetailPage() {
               <div>
                 <dt>상태</dt>
                 <dd className="item-status-summary">
-                  <span>{item.retired ? 'Retired' : '사용 중'}</span>
-                  {isWishItem(item) ? (
+                  <span>{ITEM_STATUS_LABELS[item.status]}</span>
+                  {item.status === 'active' && isWishItem(item) ? (
                     <span className="badge badge--wish">구매 전</span>
                   ) : null}
                   {maintenanceSignals?.allBadges.map((label) => (
@@ -290,6 +290,15 @@ export function ItemDetailPage() {
           </section>
 
           <ItemReplacementLineageSection item={item} items={data.items} />
+
+          {!isReplacementTarget && item.status === 'discarded' && item.discardedOn && (
+            <div className="panel item-disposal-summary">
+              <span>폐기일</span>
+              <strong>
+                <time dateTime={item.discardedOn}>{formatMonthDayYear(item.discardedOn)}</time>
+              </strong>
+            </div>
+          )}
 
           <ItemReplenishmentSection
             item={item}

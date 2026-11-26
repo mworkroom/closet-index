@@ -2,13 +2,13 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type {
   ItemCreateInput,
   ItemImageUploadInput,
-  ItemWriteInput,
+  ItemUpdateInput,
 } from '../../lib/types'
 import { CLOSET_IMAGE_BUCKET } from '../image-assets'
 import { itemMatchesInput, type ItemRow, toItem } from './shared'
 
 const ITEM_SELECTION =
-  'id,name,category,semantic_color,palette_id,seasons,retired,rain_ok,long_walk_ok,memo,acquired_on,current_quantity,display_hex,color_palette:closet_color_palette(display_name,display_hex)'
+  'id,name,category,semantic_color,palette_id,seasons,status,discarded_on,rain_ok,long_walk_ok,memo,acquired_on,current_quantity,display_hex,color_palette:closet_color_palette(display_name,display_hex)'
 
 export class SupabaseItemRepository {
   constructor(
@@ -53,7 +53,8 @@ export class SupabaseItemRepository {
     return toItem(data as unknown as ItemRow)
   }
 
-  async update(itemId: string, input: ItemWriteInput) {
+  async update(itemId: string, input: ItemUpdateInput) {
+    const { lifecycle } = input
     const { data, error } = await this.client
       .from('closet_items')
       .update({
@@ -67,6 +68,10 @@ export class SupabaseItemRepository {
         long_walk_ok: input.longWalkOk,
         memo: input.memo?.trim() || null,
         acquired_on: input.acquiredOn,
+        ...(lifecycle && {
+          status: lifecycle.status,
+          discarded_on: lifecycle.status === 'discarded' ? lifecycle.discardedOn : null,
+        }),
         updated_at: new Date().toISOString(),
       })
       .eq('id', itemId)
@@ -131,19 +136,6 @@ export class SupabaseItemRepository {
       }
       throw cause
     }
-  }
-
-  async setRetired(itemId: string, retired: boolean) {
-    const { data, error } = await this.client
-      .from('closet_items')
-      .update({ retired, updated_at: new Date().toISOString() })
-      .eq('id', itemId)
-      .eq('workspace_id', this.workspaceId)
-      .select('id')
-      .maybeSingle()
-
-    if (error) throw error
-    if (!data) throw new Error('Item을 찾을 수 없습니다.')
   }
 
   async delete(itemId: string) {

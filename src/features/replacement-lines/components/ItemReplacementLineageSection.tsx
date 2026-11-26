@@ -1,3 +1,4 @@
+import { ITEM_STATUS_LABELS } from '../../../lib/items'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -27,7 +28,7 @@ function RelatedItemCard({
       <span className="item-detail-lineage__item-copy">
         <small>{role}</small>
         <strong>{item.name}</strong>
-        {item.retired ? <span>Retired</span> : null}
+        {item.status !== 'active' ? <span>{ITEM_STATUS_LABELS[item.status]}</span> : null}
       </span>
     </Link>
   )

@@ -64,7 +64,7 @@ export function LookbookPage({ favoriteOnly = false }: { favoriteOnly?: boolean 
           Boolean(outfit.archivedAt) ||
           outfit.rating === 'error' ||
           items.length !== outfit.itemIds.length ||
-          items.some((item) => item.retired)
+          items.some((item) => item.status !== 'active')
         if (!includeUnavailable && unavailable) return false
         if ((favoriteOnly || favorite) && outfit.rating !== 'favorite') return false
         if (!outfitMatchesSeasonScope(outfit, data.items, activeSeasons)) {
@@ -213,7 +213,7 @@ export function LookbookPage({ favoriteOnly = false }: { favoriteOnly?: boolean 
               checked={includeUnavailable}
               onChange={(event) => setIncludeUnavailable(event.target.checked)}
             />
-            Error·Retired·보관 포함
+            Error·실내복·폐기·보관 포함
           </label>
         </div>
       </section>

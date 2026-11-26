@@ -128,7 +128,7 @@ export function ItemCareSection({
         </div>
       ) : null}
 
-      {!item.retired && cycle ? (
+      {item.status === 'active' && cycle ? (
         <div className="replenishment-progress">
           <div>
             <strong>현재 주기 {cycle.currentValue} / {cycle.threshold}회</strong>
@@ -144,7 +144,7 @@ export function ItemCareSection({
         </div>
       ) : null}
 
-      {!item.retired && rule ? (
+      {item.status === 'active' && rule ? (
         <div className="replenishment-actions">
           <button
             className="button button--primary"
@@ -161,7 +161,7 @@ export function ItemCareSection({
         </div>
       ) : null}
 
-      {!item.retired && rule && createOpen ? (
+      {item.status === 'active' && rule && createOpen ? (
         <form className="replenishment-form care-form" id="care-create-form" onSubmit={(event) => void handleCreate(event)}>
           <label>
             <span>관리 날짜</span>

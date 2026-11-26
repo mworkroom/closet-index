@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { DataProvider } from '../context/DataContext'
 import { DemoRepository } from '../data/demo-repository'
+import { todayInKorea } from '../lib/date'
 import { COLOR_CATEGORIES } from '../lib/types'
 import { ItemDetailPage } from './ItemDetailPage'
 import { ItemEditorPage } from './ItemEditorPage'
@@ -164,10 +165,9 @@ describe('Item editor', () => {
     )
   })
 
-  it('정보 수정 화면 최하단에서 삭제 가능 여부와 Retired 전환·해제를 제공한다', async () => {
+  it('상태와 폐기일을 함께 저장하고 Outfit에 포함된 Item의 삭제는 막는다', async () => {
     const user = userEvent.setup()
     const repository = new DemoRepository()
-    const setItemRetired = vi.spyOn(repository, 'setItemRetired')
 
     renderEditor(repository, '/closet/item-cardigan/edit')
 
@@ -175,22 +175,26 @@ describe('Item editor', () => {
       await screen.findByRole('heading', { name: /Item 이미지 (추가|교체)/ }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('region', { name: 'Item 삭제 및 Retired 관리' }),
+      screen.getByRole('region', { name: 'Item 삭제' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '삭제' })).toBeDisabled()
     expect(screen.getByText(/포함된 Outfit \d+개가 있어 삭제할 수 없습니다\./)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Retired' }))
-    expect(
-      screen.getByText('이 Item을 Retired로 전환할까요?'),
-    ).toBeInTheDocument()
+    const status = screen.getByRole('combobox', { name: '상태' })
+    expect(screen.queryByLabelText('폐기일 (선택)')).not.toBeInTheDocument()
+    await user.selectOptions(status, 'discarded')
+    await user.click(screen.getByRole('button', { name: '오늘' }))
+    const date = todayInKorea()
+    expect(screen.getByLabelText('폐기일 (선택)')).toHaveValue(date)
+    await user.click(screen.getByRole('button', { name: '변경 저장' }))
 
-    await user.click(screen.getByRole('button', { name: 'Retired 확인' }))
-
-    expect(setItemRetired).toHaveBeenCalledWith('item-cardigan', true)
-    expect(
-      await screen.findByRole('button', { name: 'Retired 해제' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('저장 완료')).toBeInTheDocument()
+    const data = await repository.load()
+    expect(data.items.find((item) => item.id === 'item-cardigan')).toMatchObject({
+      status: 'discarded',
+      discardedOn: date,
+    })
+    expect(data.outfits.some((outfit) => outfit.itemIds.includes('item-cardigan'))).toBe(true)
   })
 
   it('일반 Item은 정보 수정 화면에서 현재 수량을 바꾸지 않고 재구매를 기록한다', async () => {

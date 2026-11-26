@@ -300,7 +300,7 @@ export function StatisticsPage() {
               }))
             }
           />
-          Retired 제외
+          실내복·폐기 제외
         </label>
       </section>
 

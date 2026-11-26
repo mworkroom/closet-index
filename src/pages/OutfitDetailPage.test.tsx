@@ -36,9 +36,14 @@ describe('OutfitDetailPage wear summary', () => {
     ])
   })
 
-  it('구성 Item이 Retired이면 착용 불가능으로, 기록이 없으면 근거 없음으로 표시한다', async () => {
+  it('폐기한 Item을 포함하면 착용 불가능으로, 기록이 없으면 근거 없음으로 표시한다', async () => {
     const repository = new DemoRepository()
-    await repository.setItemRetired('item-knit', true)
+    const item = (await repository.load()).items.find((entry) => entry.id === 'item-knit')!
+    await repository.updateItem(item.id, {
+      ...item,
+      paletteId: null,
+      lifecycle: { status: 'discarded', discardedOn: null },
+    })
     renderOutfitDetail(repository, 'outfit-unrated')
 
     const summary = await screen.findByText('착용 온도')

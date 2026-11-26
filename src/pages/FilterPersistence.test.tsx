@@ -112,7 +112,7 @@ describe('section filter persistence', () => {
 
   it('Closet에서 Made Item만 거르고 선택 상태를 복원한다', async () => {
     const user = userEvent.setup()
-    const template = demoData.items.find((item) => !item.retired)
+    const template = demoData.items.find((item) => item.status === 'active')
     if (!template) throw new Error('item fixture missing')
     window.localStorage.setItem(
       'closet-index-demo-data-v3',
@@ -125,7 +125,8 @@ describe('section filter persistence', () => {
             id: 'made-filter-item',
             name: '직접 만든 가디건',
             category: 'Outer-Cardigan-made',
-            retired: false,
+            status: 'active',
+            discardedOn: null,
           },
         ],
       }),
@@ -155,7 +156,7 @@ describe('section filter persistence', () => {
 
   it('Closet에서 구매일이 없는 Wish Item만 거르고 선택 상태를 복원한다', async () => {
     const user = userEvent.setup()
-    const template = demoData.items.find((item) => !item.retired)
+    const template = demoData.items.find((item) => item.status === 'active')
     if (!template) throw new Error('item fixture missing')
     window.localStorage.setItem(
       'closet-index-demo-data-v3',
@@ -168,7 +169,8 @@ describe('section filter persistence', () => {
             id: 'wish-filter-item',
             name: '구매 전 베스트',
             acquiredOn: null,
-            retired: false,
+            status: 'active',
+            discardedOn: null,
           },
         ],
       }),

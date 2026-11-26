@@ -1,6 +1,7 @@
 import type {
   Item,
   ItemCreateInput,
+  ItemStatus,
   OutfitItemWriteInput,
   PlaceHvacProfile,
   ThermalFeeling,
@@ -22,7 +23,8 @@ export interface ItemRow {
   semantic_color: string | null
   palette_id?: string | null
   seasons: string[]
-  retired: boolean
+  status: ItemStatus
+  discarded_on: string | null
   rain_ok: boolean
   long_walk_ok: boolean
   memo: string | null
@@ -137,7 +139,8 @@ export function toItem(row: ItemRow, image: Item['image'] = null): Item {
     paletteName: paletteName(row.color_palette),
     displayHex: row.display_hex ?? paletteHex(row.color_palette),
     seasons: row.seasons ?? [],
-    retired: row.retired,
+    status: row.status,
+    discardedOn: row.discarded_on,
     rainOk: row.rain_ok,
     longWalkOk: row.long_walk_ok,
     memo: row.memo,

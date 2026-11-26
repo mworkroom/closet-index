@@ -1,3 +1,4 @@
+import { ITEM_STATUS_LABELS } from '../../../lib/items'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -170,7 +171,7 @@ function LineageItemRow({
   hasLineageConnection,
   readOnly,
 }: LineageItemRowProps) {
-  const statusLabel = node.item.retired ? 'Retired' : '사용 중'
+  const statusLabel = ITEM_STATUS_LABELS[node.item.status]
   const [editingEdge, setEditingEdge] = useState<ReplacementLineEdge | null>(null)
   const [reversingEdge, setReversingEdge] = useState<ReplacementLineEdge | null>(
     null,
@@ -319,7 +320,7 @@ function LineageItemRow({
         </span>
         <span
           className={`lineage-status-badge${
-            node.item.retired ? ' lineage-status-badge--retired' : ''
+            node.item.status !== 'active' ? ' lineage-status-badge--retired' : ''
           }`}
         >
           {statusLabel}

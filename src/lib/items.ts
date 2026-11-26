@@ -1,4 +1,10 @@
-import type { Item } from './types'
+import type { Item, ItemStatus } from './types'
+
+export const ITEM_STATUS_LABELS: Record<ItemStatus, string> = {
+  active: '사용 중',
+  indoor: '실내복',
+  discarded: '폐기됨',
+}
 
 export type ItemSort = 'acquired-desc' | 'acquired-asc' | 'name'
 

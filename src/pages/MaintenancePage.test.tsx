@@ -17,7 +17,8 @@ function item(id: string, options: Partial<Item> = {}): Item {
     semanticColor: null,
     displayHex: '#222222',
     seasons: [],
-    retired: false,
+    status: 'active',
+    discardedOn: null,
     rainOk: true,
     longWalkOk: true,
     memo: null,
@@ -66,7 +67,7 @@ const maintenanceData: AppData = {
       category: 'Innerwear',
       acquiredOn: '2026-01-01',
     }),
-    item('제외할 Retired', { retired: true }),
+    item('제외할 Retired', { status: 'indoor' }),
   ],
   outfits: [
     {

@@ -3,7 +3,7 @@ import type {
   AppData,
   ItemCreateInput,
   ItemImageUploadInput,
-  ItemWriteInput,
+  ItemUpdateInput,
   OutfitCreateInput,
   OutfitUpdateInput,
   OutfitItemPlacementInput,
@@ -75,16 +75,12 @@ export class SupabaseRepository implements ClosetRepository {
     return this.items.create(input)
   }
 
-  updateItem(itemId: string, input: ItemWriteInput) {
+  updateItem(itemId: string, input: ItemUpdateInput) {
     return this.items.update(itemId, input)
   }
 
   replaceItemImage(itemId: string, input: ItemImageUploadInput) {
     return this.items.replaceImage(itemId, input)
-  }
-
-  setItemRetired(itemId: string, retired: boolean) {
-    return this.items.setRetired(itemId, retired)
   }
 
   deleteItem(itemId: string) {

@@ -59,7 +59,7 @@ function filterSummary(
       : COLOR_CATEGORIES.filter((color) => filters.colors.includes(color)).join(
           ' · ',
         )
-  const retired = filters.excludeRetired ? 'Retired 제외' : null
+  const retired = filters.excludeRetired ? '실내복·폐기 제외' : null
   return [period, seasons, categories, colors, retired]
     .filter(Boolean)
     .join(' · ')

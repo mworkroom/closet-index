@@ -18,7 +18,7 @@ import type {
   Item,
   ItemCreateInput,
   ItemImageUploadInput,
-  ItemWriteInput,
+  ItemUpdateInput,
   MatchingOutfit,
   Outfit,
   OutfitCreateInput,
@@ -43,12 +43,11 @@ import {
 
 interface ItemActions {
   createItem: (input: ItemCreateInput) => Promise<Item>
-  updateItem: (itemId: string, input: ItemWriteInput) => Promise<Item>
+  updateItem: (itemId: string, input: ItemUpdateInput) => Promise<Item>
   replaceItemImage: (
     itemId: string,
     input: ItemImageUploadInput,
   ) => Promise<void>
-  setItemRetired: (itemId: string, retired: boolean) => Promise<void>
   deleteItem: (itemId: string) => Promise<void>
   updateItemSuitability: (
     itemId: string,
@@ -163,7 +162,7 @@ function useItemActions({
   )
 
   const updateItem = useCallback(
-    (itemId: string, input: ItemWriteInput) =>
+    (itemId: string, input: ItemUpdateInput) =>
       runCommand(
         () => repository.updateItem(itemId, input),
         '저장하지 못했습니다.',
@@ -178,12 +177,6 @@ function useItemActions({
   const replaceItemImage = useCallback(
     (itemId: string, input: ItemImageUploadInput) =>
       mutateAndRefresh(() => repository.replaceItemImage(itemId, input)),
-    [mutateAndRefresh, repository],
-  )
-
-  const setItemRetired = useCallback(
-    (itemId: string, retired: boolean) =>
-      mutateAndRefresh(() => repository.setItemRetired(itemId, retired)),
     [mutateAndRefresh, repository],
   )
 
@@ -206,7 +199,6 @@ function useItemActions({
       createItem,
       updateItem,
       replaceItemImage,
-      setItemRetired,
       deleteItem,
       updateItemSuitability,
     }),
@@ -214,7 +206,6 @@ function useItemActions({
       createItem,
       deleteItem,
       replaceItemImage,
-      setItemRetired,
       updateItem,
       updateItemSuitability,
     ],

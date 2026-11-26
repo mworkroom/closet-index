@@ -106,7 +106,7 @@ describe('ItemDetailPage Replacement Line', () => {
     expect(
       within(section).getByRole('link', { name: '브라운 로퍼 Item 상세 보기' }),
     ).toBeInTheDocument()
-    expect(within(section).getByText('Retired')).toBeInTheDocument()
+    expect(within(section).getByText('실내복')).toBeInTheDocument()
     expect(
       within(section).queryByRole('heading', { name: '현재 Item 선택 이유' }),
     ).not.toBeInTheDocument()
@@ -268,7 +268,7 @@ describe('ItemDetailPage replenishment', () => {
     })
   })
 
-  it('Retired Item은 새 기록·수량 편집을 숨기고 기존 이력 수정·삭제를 유지한다', async () => {
+  it('폐기 Item은 기준일 칸에 폐기일을 표시하고 기존 이력을 유지한다', async () => {
     const user = userEvent.setup()
     const repository = new DemoRepository()
     const purchase = await repository.purchases.create({
@@ -278,13 +278,21 @@ describe('ItemDetailPage replenishment', () => {
       quantity: 2,
       currentQuantity: 3,
     })
-    await repository.setItemRetired('item-tee', true)
+    const item = (await repository.load()).items.find((entry) => entry.id === 'item-tee')!
+    await repository.updateItem(item.id, {
+      ...item,
+      paletteId: null,
+      lifecycle: { status: 'discarded', discardedOn: '2026-08-03' },
+    })
 
     renderItemDetail(repository, 'item-tee')
 
     const section = await screen.findByRole('region', {
       name: '재구매와 현재 수량',
     })
+    expect(screen.getByText('상태').nextElementSibling).toHaveTextContent(/^폐기됨$/)
+    expect(within(section).getByText('폐기일').nextElementSibling).toHaveTextContent('8/3/26')
+    expect(within(section).queryByText('현재 주기 기준일')).not.toBeInTheDocument()
     expect(within(section).queryByRole('button', { name: '재구매 기록' })).not.toBeInTheDocument()
     expect(within(section).queryByRole('button', { name: '수량 저장' })).not.toBeInTheDocument()
     expect(within(section).getByText('7/20/26 2개 구매')).toBeInTheDocument()
@@ -413,7 +421,7 @@ describe('ItemDetailPage care history', () => {
     }
   })
 
-  it('Retired Item은 관리 이력을 보이되 새 기록과 진행 상태를 숨긴다', async () => {
+  it('실내복은 관리 이력을 보이되 새 기록과 진행 상태를 숨긴다', async () => {
     const repository = new DemoRepository()
     await repository.care.create({
       id: 'retired-care',
@@ -421,7 +429,12 @@ describe('ItemDetailPage care history', () => {
       caredOn: '2026-08-01',
       method: 'dry_cleaning',
     })
-    await repository.setItemRetired('item-knit', true)
+    const item = (await repository.load()).items.find((entry) => entry.id === 'item-knit')!
+    await repository.updateItem(item.id, {
+      ...item,
+      paletteId: null,
+      lifecycle: { status: 'indoor', discardedOn: null },
+    })
     renderItemDetail(repository, 'item-knit')
 
     const section = await screen.findByRole('region', {

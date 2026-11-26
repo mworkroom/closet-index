@@ -13,7 +13,8 @@ function item(id: string, options: Partial<Item> = {}): Item {
     semanticColor: null,
     displayHex: '#222222',
     seasons: [],
-    retired: false,
+    status: 'active',
+    discardedOn: null,
     rainOk: true,
     longWalkOk: true,
     memo: null,
@@ -124,7 +125,7 @@ describe('P6-3 inspection signal', () => {
     const signals = getItemInspectionSignals({
       items: [
         item('innerwear', { category: ' Innerwear ' }),
-        item('retired', { retired: true }),
+        item('retired', { status: 'indoor' }),
         item('innerwear-tee', { category: 'Top-T-shirts-innerwear' }),
       ],
       outfits: [],

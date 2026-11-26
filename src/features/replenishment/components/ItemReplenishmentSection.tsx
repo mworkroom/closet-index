@@ -82,6 +82,8 @@ export function ItemReplenishmentSection({
 
   const isManagedDetail = variant === 'managed-detail'
   const isReadOnlyHistory = variant === 'general-history'
+  const isDiscarded = item.status === 'discarded'
+  const summaryDate = isDiscarded ? item.discardedOn : cycle?.basisDate
   const shouldShow = isManagedDetail
     ? isReplacementTarget ||
       (item.currentQuantity ?? null) !== null ||
@@ -247,21 +249,25 @@ export function ItemReplenishmentSection({
         </div>
       ) : null}
 
-      {isManagedDetail ? (
+      {isManagedDetail && (!isDiscarded || summaryDate) ? (
         <div className="replenishment-summary">
           <div>
             <span>현재 보유 수량</span>
             <strong>
-              {item.currentQuantity === null || item.currentQuantity === undefined
+              {isDiscarded
+                ? '0개'
+                : item.currentQuantity === null || item.currentQuantity === undefined
                 ? '미입력'
                 : `${item.currentQuantity}개`}
             </strong>
           </div>
           <div>
-            <span>현재 주기 기준일</span>
+            <span className={isDiscarded ? 'replenishment-disposal-label' : undefined}>
+              {isDiscarded ? '폐기일' : '현재 주기 기준일'}
+            </span>
             <strong>
-              {cycle?.basisDate ? (
-                <time dateTime={cycle.basisDate}>{formatMonthDayYear(cycle.basisDate)}</time>
+              {summaryDate ? (
+                <time dateTime={summaryDate}>{formatMonthDayYear(summaryDate)}</time>
               ) : (
                 '기록 없음'
               )}
@@ -270,7 +276,7 @@ export function ItemReplenishmentSection({
         </div>
       ) : null}
 
-      {isManagedDetail && !item.retired && cycle ? (
+      {isManagedDetail && item.status === 'active' && cycle ? (
         <div className="replenishment-progress">
           <div>
             <strong>{cycleSummary(cycle)}</strong>
@@ -292,7 +298,7 @@ export function ItemReplenishmentSection({
         </div>
       ) : null}
 
-      {!item.retired && !isReadOnlyHistory ? (
+      {item.status === 'active' && !isReadOnlyHistory ? (
         <div className="replenishment-actions">
           <button
             className="button button--primary"
@@ -309,7 +315,7 @@ export function ItemReplenishmentSection({
         </div>
       ) : null}
 
-      {!item.retired && createOpen ? (
+      {item.status === 'active' && createOpen ? (
         <form
           className={`replenishment-form${
             isManagedDetail ? '' : ' replenishment-form--history-only'
@@ -365,7 +371,7 @@ export function ItemReplenishmentSection({
         </form>
       ) : null}
 
-      {isManagedDetail && !item.retired ? (
+      {isManagedDetail && item.status === 'active' ? (
         <form className="replenishment-quantity-form" onSubmit={(event) => void handleQuantitySave(event)}>
           <label>
             <span>현재 수량만 수정</span>

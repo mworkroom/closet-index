@@ -96,7 +96,7 @@ describe.runIf(RUN_PRODUCTION_AUDIT)(
       ] = await Promise.all([
         collectAll(
           'closet_items',
-          'id,name,category,semantic_color,seasons,retired,rain_ok,long_walk_ok,memo,acquired_on,current_quantity,notion_created_at,created_at,updated_at',
+          'id,name,category,semantic_color,seasons,status,discarded_on,rain_ok,long_walk_ok,memo,acquired_on,current_quantity,notion_created_at,created_at,updated_at',
         ),
         collectAll('closet_outfits', 'id,display_name,rating,archived_at'),
         collectAll('closet_outfit_items', 'outfit_id,item_id,sort_order'),
@@ -119,7 +119,8 @@ describe.runIf(RUN_PRODUCTION_AUDIT)(
         semanticColor: (row.semantic_color as string | null) ?? null,
         displayHex: '#B8B8B4',
         seasons: (row.seasons as string[] | null) ?? [],
-        retired: Boolean(row.retired),
+        status: row.status as Item['status'],
+        discardedOn: row.discarded_on,
         rainOk: Boolean(row.rain_ok),
         longWalkOk: Boolean(row.long_walk_ok),
         memo: (row.memo as string | null) ?? null,

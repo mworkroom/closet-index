@@ -71,7 +71,7 @@ export function getCareCycleStatus({
   wearLogs: readonly WearLog[]
   today: string
 }): CareCycleStatus | null {
-  if (item.retired) return null
+  if (item.status !== 'active') return null
   const rule = getCareRule(item.category)
   if (!rule) return null
 

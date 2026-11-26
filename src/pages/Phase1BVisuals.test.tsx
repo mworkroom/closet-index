@@ -134,7 +134,7 @@ describe('Phase 1B screen visuals', () => {
 
     expect(grid).toBeInTheDocument()
     expect(within(grid!).getAllByRole('link')).toHaveLength(
-      demoData.items.filter((item) => !item.retired).length,
+      demoData.items.filter((item) => item.status === 'active').length,
     )
     expect(within(cardiganLink).queryByText(cardigan.name)).not.toBeInTheDocument()
     expect(
@@ -185,7 +185,8 @@ describe('Phase 1B screen visuals', () => {
       ...demoData.items[0],
       id: 'item-unworn',
       name: '미착용 테스트 Item',
-      retired: false,
+      status: 'active',
+      discardedOn: null,
       seasons: [],
       acquiredOn: null,
     }

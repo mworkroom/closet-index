@@ -630,7 +630,7 @@ export function recommendOutfits(
       .filter((item): item is Item => Boolean(item))
     return (
       isCompleteRecommendationOutfit(items) &&
-      items.every((item) => !item.retired)
+      items.every((item) => item.status === 'active')
     )
   })
 
